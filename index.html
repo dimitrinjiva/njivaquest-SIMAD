@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Questionnaire</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f3f3f3;
+        }
+        .container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        @media(min-width: 768px){
+            .container { flex-direction: row; }
+        }
+        .column {
+            background: #fff;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            width: 100%;
+        }
+        h2, h3 { text-align: center; }
+        label { display: block; margin-top: 15px; }
+        input, textarea, button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+        button {
+            background-color: #007BFF;
+            color: white;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+        button:hover { background-color: #0056b3; }
+        ul { padding-left: 0; list-style: none; }
+        li { background:#eef; padding:10px; margin-top:10px; border-radius:5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Colonne A -->
+        <div class="column" id="adminColumn" style="display:none;">
+            <h3>Liste des questions reçues</h3>
+            <ul id="responsesList"></ul>
+        </div>
+
+        <!-- Colonne B -->
+        <div class="column">
+            <h2>Questionnaire</h2>
+            <form id="questionForm">
+                <label>Nom complet (obligatoire) :</label>
+                <input type="text" name="nom" required>
+
+                <label>Numéro téléphone (obligatoire) :</label>
+                <input type="tel" name="telephone" required>
+
+                <label>Email (optionnel) :</label>
+                <input type="email" name="email">
+
+                <label>Votre question :</label>
+                <textarea name="question" rows="5" required></textarea>
+
+                <button type="submit">Enregistrer</button>
+            </form>
+
+            <hr>
+            <h3>Connexion Admin</h3>
+            <label>Mot de passe :</label>
+            <input type="password" id="adminPass" placeholder="Entrer mot de passe">
+            <button onclick="loginAdmin()">Connexion</button>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('questionForm');
+        const adminColumn = document.getElementById('adminColumn');
+        const responses = JSON.parse(localStorage.getItem('responses') || "[]");
+
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const data = Object.fromEntries(new FormData(form));
+            responses.push(data);
+            localStorage.setItem('responses', JSON.stringify(responses));
+            alert("Votre question a été enregistrée !");
+            form.reset();
+            loadResponses();
+        });
+
+        function loginAdmin() {
+            const pass = document.getElementById('adminPass').value;
+            if(pass === "admin123"){
+                adminColumn.style.display = 'block';
+                loadResponses();
+                alert("Admin connecté");
+            } else {
+                alert("Mot de passe incorrect");
+            }
+        }
+
+        function loadResponses() {
+            const list = document.getElementById('responsesList');
+            list.innerHTML = "";
+            responses.forEach((r, i) => {
+                const item = document.createElement('li');
+                item.textContent = `${i+1}. Nom: ${r.nom} | Tel: ${r.telephone} | Question: ${r.question}`;
+                list.appendChild(item);
+            });
+        }
+
+        loadResponses();
+    </script>
+
+        <script>
+            const form = document.getElementById('questionForm');
+            const responses = JSON.parse(localStorage.getItem('responses') || "[]");
+
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const data = Object.fromEntries(new FormData(form));
+                responses.push(data);
+                localStorage.setItem('responses', JSON.stringify(responses));
+                alert("Votre question a été envoyée !");
+                form.reset();
+            });
+
+            function loginAdmin() {
+                const pass = document.getElementById('adminPass').value;
+                if(pass === "admin123"){
+                    document.getElementById('adminPanel').style.display = 'block';
+                    loadResponses();
+                } else {
+                    alert("Mot de passe incorrect");
+                }
+            }
+
+            function loadResponses() {
+                const list = document.getElementById('responsesList');
+                list.innerHTML = "";
+                responses.forEach((r, i) => {
+                    const item = document.createElement('li');
+                    item.textContent = `${i+1}. Nom: ${r.nom}, Tel: ${r.telephone}, Email: ${r.email || "-"}, Question: ${r.question}`;
+                    list.appendChild(item);
+                });
+            }
+        </script>
+    </div>
+</body>
+</html>
